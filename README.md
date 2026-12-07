@@ -7,7 +7,7 @@
 | :--- | :--- |
 | **진행 기간** | 1차 2024.11.09 \~ 2025.05.20 · 2차 2025.09.16 \~ 2025.12.01 |
 | **팀 구성** | 1차 4명 → 3명(중도 결원), 2차 5명 |
-| **내 역할** | 1차(팀장): DB 설계·구축, 팀원 모듈 병합, 처방전 관리, 혈당/혈압 관리, 트러블슈팅 / 2차: DB 재설계, 약품 정보 조회 개선(e약은요 API), 챗봇 성능 개선, 비밀번호 설정 |
+| **담당 역할** | 1차(팀장): DB 설계·구축, 팀원 모듈 병합, 처방전 관리, 혈당/혈압 관리, 트러블슈팅 / 2차: DB 재설계, 약품 정보 조회 개선(e약은요 API), 챗봇 성능 개선, 비밀번호 설정 |
 | **배포 링크** | 없음 — 테스트 목적 설계로 API 키가 앱에 내장되는 구조라 릴리즈·배포하지 않고 소스 코드만 공개합니다 |
 | **관련 문서** | [2차 저장소(Capsule-3.0)](https://github.com/Hashil3503/Capsule-3.0) · [버전별 패치 노트](./PATCH_NOTES.md) · [1차 저장소(Capsule)](https://github.com/Hashil3503/Capsule) |
 
@@ -35,12 +35,12 @@ API 키가 앱에 내장되는 구조라 키 유출을 막기 위해 릴리즈·
 
 ---
 
-## 2. 프로젝트 요약 (문제 · 내가 한 일 · 결과)
+## 2. 프로젝트 요약 (문제 · 담당 구현 · 결과)
 
 ### 1차 — 캡스톤디자인 (2024.11 \~ 2025.05, 4명 → 3명, 팀장)
 
 - **문제**: 처방받은 약의 이름·복용법·주의사항을 환자가 처방전 종이만 보고 챙기기 어렵고, 약 정보를 하나씩 손으로 입력해 관리하는 것도 번거롭습니다. 처방전 사진 한 장으로 약을 등록하고, 약 정보 조회·복약 알람·건강 기록을 한 앱에서 하는 것이 목표였습니다.
-- **내가 한 일**: 팀장으로서 DB 설계·구축, 팀원 모듈(OCR·챗봇·복약 알람) 병합, 트러블슈팅을 맡았고, 처방전 관리와 혈당/혈압 관리 기능을 직접 구현했습니다.
+- **담당 구현**: 팀장으로서 DB 설계·구축, 팀원 모듈(OCR·챗봇·복약 알람) 병합, 트러블슈팅을 맡았고, 처방전 관리와 혈당/혈압 관리 기능을 직접 구현했습니다.
   - **DB 설계·구축**: Room(SQLite)으로 처방전–의약품 N:M 구조를 설계하고, 외래키 CASCADE로 처방전을 지우면 하위 약품이 함께 지워지도록 했습니다.
   - **처방전 관리**: OCR로 추출한 약품명으로 입력 폼을 자동 생성하고, 정규표현식으로 약품명을 정규화해 DB 조회 매칭을 높였습니다. 복용 일수·약품별 메모·부작용 기록과 빈 값 검증도 구현했습니다.
   - **혈당/혈압 관리**: 날짜·시간을 지정한 기록 CRUD, 비정상 수치 빨간색 표시, 외부 라이브러리 없이 `Canvas`로 그린 월별 추이 그래프를 만들었습니다. 그래프는 원래 다른 팀원이 맡았던 부분인데, 그 팀원이 중도에 빠지면서 이어받아 완성했습니다.
@@ -50,7 +50,7 @@ API 키가 앱에 내장되는 구조라 키 유출을 막기 위해 릴리즈·
 ### 2차 — 블렌디드 매시업 (2025.09 \~ 2025.12, 5명)
 
 - **문제**: 1차 버전은 약품 정보를 직접 모아 넣은 로컬 DB에서만 찾아서 조회되지 않는 약이 많았고, 데이터를 모으는 데도 품이 들었습니다. 챗봇은 사설 서버의 로컬 LLM에 의존해 추론 성능과 응답 속도가 아쉬웠습니다. 그 밖에 UI 가독성, 알람을 매번 직접 맞춰야 하는 번거로움, 꾸준한 복약을 위한 동기 부여가 과제였습니다.
-- **내가 한 일**: DB 재설계, 약품 정보 조회 개선, 챗봇 성능 개선, 비밀번호 설정 기능을 맡았습니다.
+- **담당 구현**: DB 재설계, 약품 정보 조회 개선, 챗봇 성능 개선, 비밀번호 설정 기능을 맡았습니다.
   - **DB 재설계**: `Medication` 테이블을 식약처 e약은요 API 응답 필드에 맞춰 바꾸고 기존 약품 테이블(`MedicineTable`)을 없앴습니다. 자동 알람과 약품 도감을 위한 `DefaultAlarmSet`, `MedicineDex` 테이블을 추가했습니다.
   - **약품 정보 조회**: 로컬 DB 검색을 e약은요 API 실시간 호출로 바꾸고, 네트워크 지연에 앱이 멈추지 않도록 백그라운드 스레드에서 호출했습니다.
   - **챗봇**: 사설 서버 방식을 OpenAI API(gpt-4o-mini) 호출로 바꾸고, 인증 헤더 주입·타임아웃 조정·메시지 모델 리팩토링·실패 응답 로깅을 적용했습니다. 또 질문에서 약품명을 추출해 e약은요 API로 먼저 조회하고, 그 결과를 프롬프트에 넣어 공식 정보에 근거해서만 답하도록 했습니다(RAG).
@@ -59,7 +59,7 @@ API 키가 앱에 내장되는 구조라 키 유출을 막기 위해 릴리즈·
 
 ---
 
-## 3. 시스템 구조 및 내 역할
+## 3. 시스템 구조 및 담당 역할
 
 ### 전체 구조 (요약)
 - 화면(Activity) → Repository(백그라운드 스레드) → DAO → Room(SQLite) 구조
@@ -70,15 +70,15 @@ API 키가 앱에 내장되는 구조라 키 유출을 막기 위해 릴리즈·
 
 | 구분 | 내용 | 코드 위치 / 증빙 링크 |
 | :--- | :--- | :--- |
-| **내가 맡은 부분** | Room DB 설계·구축(엔티티/DAO/Repository, 처방전-의약품 N:M), 처방전 등록·조회·수정·삭제, e약은요 API 연동과 약품명 정규화, 챗봇 OpenAI API 전환, 비밀번호 설정·암호화 저장(2차), 혈당/혈압 관리와 Canvas 그래프(1차) | [`DB.java`](./app/src/main/java/com/example/myapplication/DB.java) · [`CommonMethod.java`](./app/src/main/java/com/example/myapplication/CommonMethod.java) · [`AddPrescriptionActivity.java`](./app/src/main/java/com/example/myapplication/AddPrescriptionActivity.java) · [`ChatBotActivity.java`](./app/src/main/java/com/example/myapplication/ChatBotActivity.java) · [`PasswordSecurityHelper.java`](./app/src/main/java/com/example/myapplication/PasswordSecurityHelper.java) |
+| **직접 담당한 부분** | Room DB 설계·구축(엔티티/DAO/Repository, 처방전-의약품 N:M), 처방전 등록·조회·수정·삭제, e약은요 API 연동과 약품명 정규화, 챗봇 OpenAI API 전환, 비밀번호 설정·암호화 저장(2차), 혈당/혈압 관리와 Canvas 그래프(1차) | [`DB.java`](./app/src/main/java/com/example/myapplication/DB.java) · [`CommonMethod.java`](./app/src/main/java/com/example/myapplication/CommonMethod.java) · [`AddPrescriptionActivity.java`](./app/src/main/java/com/example/myapplication/AddPrescriptionActivity.java) · [`ChatBotActivity.java`](./app/src/main/java/com/example/myapplication/ChatBotActivity.java) · [`PasswordSecurityHelper.java`](./app/src/main/java/com/example/myapplication/PasswordSecurityHelper.java) |
 | **팀이 함께 한 부분** | 복약 알람(알람 모듈 병합 후 백그라운드 미작동 수정, 포그라운드 서비스, 기본 시간대 기반 자동 알람), OCR 모듈 병합 | [`AlarmForegroundService.java`](./app/src/main/java/com/example/myapplication/AlarmForegroundService.java) · [`SetDefaultAlarmActivity.java`](./app/src/main/java/com/example/myapplication/SetDefaultAlarmActivity.java) · [`OCRActivity.java`](./app/src/main/java/com/example/myapplication/OCRActivity.java) |
-| **팀원이 만든 부분** | 리워드·상점, 약품 도감 기본 구조, UI/UX 개선 *(내 기여: 병합 후 도감 낱알 이미지 표시, 처방전 등록 시 도감 자동 등록 연동, 하단 네비게이션 겹침 수정)* | [`MedicineDexDetailActivity.java`](./app/src/main/java/com/example/myapplication/MedicineDexDetailActivity.java) · [`ShopActivity.java`](./app/src/main/java/com/example/myapplication/ui/ShopActivity.java) |
-| **내가 바꾸거나 더한 부분** | 키보드 입력 지연 해결(인메모리 처리), 약품명 정규표현식 정규화, 대용량 DB 초기화 로딩 오버레이 | [`ResultActivity.java`](./app/src/main/java/com/example/myapplication/ResultActivity.java) · [`CommonMethod.java`](./app/src/main/java/com/example/myapplication/CommonMethod.java) |
+| **팀원이 만든 부분** | 리워드·상점, 약품 도감 기본 구조, UI/UX 개선 *(기여 내용: 병합 후 도감 낱알 이미지 표시, 처방전 등록 시 도감 자동 등록 연동, 하단 네비게이션 겹침 수정)* | [`MedicineDexDetailActivity.java`](./app/src/main/java/com/example/myapplication/MedicineDexDetailActivity.java) · [`ShopActivity.java`](./app/src/main/java/com/example/myapplication/ui/ShopActivity.java) |
+| **추가 개선한 부분** | 키보드 입력 지연 해결(인메모리 처리), 약품명 정규표현식 정규화, 대용량 DB 초기화 로딩 오버레이 | [`ResultActivity.java`](./app/src/main/java/com/example/myapplication/ResultActivity.java) · [`CommonMethod.java`](./app/src/main/java/com/example/myapplication/CommonMethod.java) |
 
 > 혈당/혈압 관리와 GraphView는 1차 구현이며 2차(3.21)에서 정리되어 2차 저장소에는 코드가 남아 있지 않습니다. 1차 저장소에서 확인할 수 있습니다.  
 > 생리 달력(1차 결원)과 위치 기반 서비스(팀 회의)는 범위 조정으로 제외했습니다.
 
-### 내가 구현한 핵심 기능
+### 직접 구현한 핵심 기능
 
 1. **DB 설계·재설계 (Room)** — `Prescription`–`Prescription_View`–`Medication` N:M 구조와 `PRAGMA foreign_keys=ON`, CASCADE 삭제로 무결성을 보장했습니다. 2차에서는 `Medication`을 e약은요 응답 필드에 맞춰 개편하고 `MedicineTable`을 삭제했으며 `DefaultAlarmSet`, `MedicineDex`를 추가했습니다. ([`DB.java`](./app/src/main/java/com/example/myapplication/DB.java), [`Prescription_View.java`](./app/src/main/java/com/example/myapplication/Prescription_View.java))
 2. **처방전 관리** — OCR 결과로 입력 폼을 동적 생성하고 자동완성, 복용 일수, 빈 값 검증, 처방전 일괄 삭제(약품이 모두 지워지면 처방전 자동 삭제)를 구현했습니다. ([`AddPrescriptionActivity.java`](./app/src/main/java/com/example/myapplication/AddPrescriptionActivity.java), [`ViewDetailActivity.java`](./app/src/main/java/com/example/myapplication/ViewDetailActivity.java))
@@ -107,13 +107,13 @@ API 키가 앱에 내장되는 구조라 키 유출을 막기 위해 릴리즈·
 ### 사례 1. 약품명 입력 시 키보드 입력 버벅임 (DB I/O 병목)
 - **문제**: OCR 결과 화면(`ResultActivity`)에서 약품 이름을 입력할 때 키보드 입력이 심하게 버벅였습니다.
 - **원인 분석**: 글자를 입력할 때마다 자동완성을 위해 DB에 직접 접근하고 있었습니다 (1.95 패치 기록).
-- **내가 한 일 (판단 이유)**: 약품명 데이터를 메모리에 올려 두고 입력 시에는 메모리에서 조회하도록 바꿨습니다. 이후 자동완성용 테이블은 Room으로 재구축하고 앱 최초 실행 시 1회만 저장하며, 저장 중에는 로딩 바로 화면 조작을 막았습니다(1.97, 1.98).
+- **해결 방법 (판단 이유)**: 약품명 데이터를 메모리에 올려 두고 입력 시에는 메모리에서 조회하도록 바꿨습니다. 이후 자동완성용 테이블은 Room으로 재구축하고 앱 최초 실행 시 1회만 저장하며, 저장 중에는 로딩 바로 화면 조작을 막았습니다(1.97, 1.98).
 - **결과 (측정 방법 포함)**: 버벅임이 사라진 것을 실기기에서 확인했습니다. *(응답 시간 수치는 측정하지 않았습니다.)*
 - **관련 기록**: [패치 노트 1.95\~1.98](./PATCH_NOTES.md)
 
 ### 사례 2. 처방전 삭제 시 CASCADE 미작동과 빈 처방전 잔존
 - **문제**: 의약품 레코드를 삭제해도 연결된 `prescription_view`가 함께 삭제되지 않았고, 약품을 모두 지워도 처방전 레코드가 간헐적으로 남았습니다(1.3, 1.73).
-- **내가 한 일**: 외래키 활성화(`PRAGMA foreign_keys=ON`)와 코드상 명시적 동시 삭제를 적용하고, 약품이 없으면 처방전을 자동 삭제하며 처방전 일괄 삭제 버튼을 추가했습니다.
+- **해결 방법**: 외래키 활성화(`PRAGMA foreign_keys=ON`)와 코드상 명시적 동시 삭제를 적용하고, 약품이 없으면 처방전을 자동 삭제하며 처방전 일괄 삭제 버튼을 추가했습니다.
 - **결과**: 패치 기록상 해당 오류가 해결되었습니다.
 
 ---
