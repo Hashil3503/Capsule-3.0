@@ -93,9 +93,9 @@ API 키가 앱에 내장되는 구조라 키 유출을 막기 위해 릴리즈·
 
 | 영역 | 기술 | 선택한 이유 |
 | :--- | :--- | :--- |
-| **Platform** | Android(Java), minSdk 24 / targetSdk 35 | 수업에서 다룬 언어로 팀 전원이 읽고 수정할 수 있어 선택 |
-| **Database** | Room(SQLite) | 서버 없이 기기 내에서 처방전·약품 관계(N:M, 외래키)를 다루고 DAO로 쿼리를 분리하기 위해 선택 |
-| **Network** | Retrofit2·OkHttp(챗봇), HttpURLConnection(e약은요), Gson | 챗봇은 REST·JSON 직렬화가 편한 Retrofit 사용, 단건 조회인 e약은요는 별도 의존성 없이 호출 |
+| **Platform** | Android, Java | 처방전 촬영이 핵심이라 카메라 활용이 쉬운 Android 선택, 언어는 Kotlin 경험자가 없어 팀원 모두 다룰 수 있는 Java 선택 |
+| **Database** | Room(SQLite) | 별도 서버 없이 가볍게 기기 내에 저장하려고 SQLite 선택, 접근 라이브러리는 Android 공식 권장인 Room 사용 |
+| **Network** | Retrofit2·OkHttp(챗봇), HttpURLConnection(e약은요), Gson | 챗봇은 JSON 요청·응답 변환과 타임아웃·인증 헤더 설정이 필요해 Retrofit+OkHttp로 호출, e약은요는 단순 GET 조회라 기본 HttpURLConnection으로 호출 |
 | **외부 API** | e약은요(식약처), OpenAI gpt-4o-mini, ML Kit OCR+CameraX | 직접 모은 로컬 약품 데이터의 한계를 공공데이터로 보완, 로컬 LLM의 속도·성능 한계를 API로 해결 |
 | **보안** | Jetpack Security(`EncryptedSharedPreferences`, `MasterKey`), SHA-256 | 평문 SharedPreferences 대신 Keystore 기반 암호화 저장 |
 | **기타** | Glide, OpenCSV | 낱알 이미지 로딩, 자동완성용 약품명 CSV 파싱 |
