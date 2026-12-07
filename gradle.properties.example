@@ -1,0 +1,5 @@
+org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+android.useAndroidX=true
+android.nonTransitiveRClass=true
+OPENAI_API_KEY=
+MED_SEARCH_API_KEY=
